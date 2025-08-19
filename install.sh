@@ -52,6 +52,19 @@ chmod +x "$SCRIPT"
 
 mkdir -p "$SYSD_USER_DIR"
 
+# Prompt for interval in minutes only
+MINUTES=""
+while true; do
+  read -rp "How often should the hydration reminder pop up? (minutes, default: 20): " MINUTES
+  MINUTES=${MINUTES:-20}
+  if [[ "$MINUTES" =~ ^[1-9][0-9]*$ ]]; then
+    break
+  else
+    echo "Please enter a positive integer (minutes)."
+  fi
+done
+INTERVAL="${MINUTES}min"
+
 cat > "$SERVICE" <<EOF
 [Unit]
 Description=Hydration reminder
@@ -63,11 +76,11 @@ EOF
 
 cat > "$TIMER" <<EOF
 [Unit]
-Description=Hydration reminder every 20 minutes
+Description=Hydration reminder every $MINUTES minutes
 
 [Timer]
 OnBootSec=5min
-OnUnitActiveSec=20min
+OnUnitActiveSec=$INTERVAL
 Unit=drink-water.service
 
 [Install]
